@@ -3,7 +3,7 @@
     "name": "kaf_ride",
     "slug": "kaf_ride",
     "version": "1.0.0",
-    "orientation": "portrait",
+    "orientation": "default",
     "icon": "./assets/images/icon.png",
     "scheme": "kafride",
     "userInterfaceStyle": "automatic",
