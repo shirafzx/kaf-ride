@@ -1,38 +1,47 @@
-import { View } from 'react-native';
+import { View } from "react-native";
 
-import { ThemedText } from '@/components/themed-text';
+import { ThemedText } from "@/components/themed-text";
 
-import { tachometerConfig } from '../constants';
-import { styles } from '../styles';
-import type { CockpitColors } from '../types';
+import { tachometerConfig } from "../constants";
+import { styles } from "../styles";
+import type { CockpitColors } from "../types";
 
 type TachometerProps = {
   colors: CockpitColors;
+  isPortrait?: boolean;
   speed: number;
 };
 
-export function Tachometer({ colors, speed }: TachometerProps) {
-  const totalSegments = tachometerConfig.maxSpeedKmh / tachometerConfig.speedPerSegmentKmh;
-  const redlineSegmentStart = tachometerConfig.redlineSpeedKmh / tachometerConfig.speedPerSegmentKmh;
-  const filledSegments = Math.min(totalSegments, Math.ceil(speed / tachometerConfig.speedPerSegmentKmh));
+export function Tachometer({ colors, isPortrait = false, speed }: TachometerProps) {
+  const totalSegments =
+    tachometerConfig.maxSpeedKmh / tachometerConfig.speedPerSegmentKmh;
+  const redlineSegmentStart =
+    tachometerConfig.redlineSpeedKmh / tachometerConfig.speedPerSegmentKmh;
+  const filledSegments = Math.min(
+    totalSegments,
+    Math.ceil(speed / tachometerConfig.speedPerSegmentKmh)
+  );
 
   return (
-    <View style={styles.tachometerContainer}>
-      <View style={styles.tachoReferenceRow}>
+    <View style={[styles.tachometerContainer, isPortrait && styles.tachometerContainerPortrait]}>
+      <View style={[styles.tachoReferenceRow, isPortrait && styles.tachoReferenceRowPortrait]}>
         {tachometerConfig.referenceMarks.map((mark) => (
           <ThemedText
             key={mark}
             style={[
               styles.tachoRefText,
-              mark >= tachometerConfig.redlineSpeedKmh && { color: colors.neonRed },
+              isPortrait && styles.tachoRefTextPortrait,
+              mark >= tachometerConfig.redlineSpeedKmh && {
+                color: colors.neonRed,
+              },
               mark === 0
                 ? styles.tachoRefTextStart
                 : mark === tachometerConfig.maxSpeedKmh
                   ? styles.tachoRefTextEnd
                   : {
-                    left: `${(mark / tachometerConfig.maxSpeedKmh) * 100}%`,
-                    marginLeft: -10,
-                  },
+                      left: `${(mark / tachometerConfig.maxSpeedKmh) * 100}%`,
+                      marginLeft: -10,
+                    },
             ]}
             type="code"
           >
@@ -41,11 +50,12 @@ export function Tachometer({ colors, speed }: TachometerProps) {
         ))}
       </View>
 
-      <View style={[styles.tachoLcdFrame, { borderColor: colors.borderGrey }]}>
+      <View style={[styles.tachoLcdFrame, isPortrait && styles.tachoLcdFramePortrait, { borderColor: colors.borderGrey }]}>
         {Array.from({ length: totalSegments }).map((_, idx) => {
           const isFilled = idx < filledSegments;
           const isRedline = idx >= redlineSegmentStart;
-          const segmentHeight = 24 + (idx / totalSegments) * 22;
+          // const segmentHeight = 24 + (idx / totalSegments) * 80;
+          const segmentHeight = isPortrait ? 52 : 70;
 
           return (
             <View
@@ -55,11 +65,13 @@ export function Tachometer({ colors, speed }: TachometerProps) {
                 {
                   height: segmentHeight,
                   backgroundColor: isFilled
-                    ? (isRedline ? colors.neonRed : colors.neonCyan)
-                    : 'rgba(255, 255, 255, 0.04)',
+                    ? isRedline
+                      ? colors.neonRed
+                      : colors.neonCyan
+                    : "rgba(255, 255, 255, 0.04)",
                   borderColor: isFilled
-                    ? 'rgba(0,0,0,0.3)'
-                    : 'rgba(255,255,255,0.01)',
+                    ? "rgba(0,0,0,0.3)"
+                    : "rgba(255,255,255,0.01)",
                 },
               ]}
             />

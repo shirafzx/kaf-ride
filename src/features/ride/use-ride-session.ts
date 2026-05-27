@@ -81,8 +81,6 @@ export function useRideSession() {
     }
 
     let locationSub: Location.LocationSubscription | null = null;
-    let startAltitude: number | null = null;
-    let prevAltitude: number | null = null;
     let prevCoords: { latitude: number; longitude: number } | null = null;
 
     async function startGPS() {
@@ -131,17 +129,7 @@ export function useRideSession() {
 
             const currentAltitude = loc.coords.altitude;
             if (currentAltitude !== null && currentAltitude !== undefined) {
-              if (startAltitude === null) {
-                startAltitude = currentAltitude;
-                prevAltitude = currentAltitude;
-              } else if (prevAltitude !== null) {
-                const gain = currentAltitude - prevAltitude;
-
-                if (gain > 0.1) {
-                  setElevation(prev => prev + gain);
-                }
-                prevAltitude = currentAltitude;
-              }
+              setElevation(Number(currentAltitude.toFixed(1)));
             }
 
             if (loc.coords.accuracy) {
@@ -188,20 +176,20 @@ export function useRideSession() {
           if (activePreset === 'city') {
             const elapsed = rideTime + 1;
             const raw = 20 + Math.sin(elapsed / 8) * 3.5 + (Math.random() * 0.4 - 0.2);
+            const altitude = 18 + Math.sin(elapsed / 30) * 2.5;
             nextSpeed = Number(Math.max(0, raw).toFixed(1));
             setSpeed(nextSpeed);
-
-            if (Math.random() > 0.82) {
-              setElevation(prev => prev + 1);
-            }
+            setElevation(Number(altitude.toFixed(1)));
           } else if (activePreset === 'mountain') {
             const elapsed = rideTime + 1;
             const raw = 10.5 + Math.sin(elapsed / 12) * 2.2 + (Math.random() * 0.3 - 0.15);
+            const altitude = 320 + elapsed * 0.35 + Math.sin(elapsed / 18) * 8;
             nextSpeed = Number(Math.max(0, raw).toFixed(1));
             setSpeed(nextSpeed);
-            setElevation(prev => Number((prev + 0.32 + Math.random() * 0.18).toFixed(1)));
+            setElevation(Number(altitude.toFixed(1)));
           } else if (activePreset === 'sprint') {
             const elapsed = rideTime + 1;
+            const altitude = 42 + Math.sin(elapsed / 20) * 1.5;
 
             if (elapsed < 12) {
               nextSpeed = Number((15 + elapsed * 2.8 + Math.random()).toFixed(1));
@@ -211,11 +199,10 @@ export function useRideSession() {
             }
 
             setSpeed(nextSpeed);
-            if (Math.random() > 0.95) {
-              setElevation(prev => prev + 1);
-            }
+            setElevation(Number(altitude.toFixed(1)));
           } else if (activePreset === 'parking') {
             setSpeed(0);
+            setElevation(0);
           } else if (activePreset === 'manual') {
             const diff = manualTargetSpeed - speed;
             const step = diff * 0.18;
@@ -225,6 +212,7 @@ export function useRideSession() {
               nextSpeed = manualTargetSpeed;
             }
             setSpeed(nextSpeed);
+            setElevation(prev => Number((prev + (nextSpeed > 0 ? Math.sin(rideTime / 16) * 0.08 : 0)).toFixed(1)));
           }
 
           setMaxSpeed(prev => Math.max(prev, nextSpeed));

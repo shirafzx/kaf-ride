@@ -8,24 +8,25 @@ import type { CockpitColors } from '../types';
 type ElevationPodProps = {
   colors: CockpitColors;
   elevation: number;
+  isPortrait?: boolean;
   speed: number;
 };
 
-export function ElevationPod({ colors, elevation, speed }: ElevationPodProps) {
+export function ElevationPod({ colors, elevation, isPortrait = false, speed }: ElevationPodProps) {
   return (
-    <View style={styles.elevationPodContainer}>
-      <View style={[styles.elevationCircularTrack, { borderColor: colors.borderGrey }]}>
-        <View style={[styles.elevationCircularFill, { borderColor: speed > 40 ? colors.neonRed : colors.neonCyan }]} />
+    <View style={[styles.elevationPodContainer, isPortrait && styles.elevationPodContainerPortrait]}>
+      <View style={[styles.elevationCircularTrack, isPortrait && styles.elevationCircularTrackPortrait, { borderColor: colors.borderGrey }]}>
+        <View style={[styles.elevationCircularFill, isPortrait && styles.elevationCircularFillPortrait, { borderColor: speed > 40 ? colors.neonRed : colors.neonCyan }]} />
 
         <View style={styles.elevationPodInner}>
-          <ThemedText style={styles.elevationValue} type="code">
+          <ThemedText style={[styles.elevationValue, isPortrait && styles.elevationValuePortrait]} type="code">
             {Math.round(elevation)}
           </ThemedText>
           <ThemedText style={styles.elevationUnit} type="code">
             m
           </ThemedText>
-          <ThemedText style={styles.elevationLabel} type="code">
-            ALTITUDE
+          <ThemedText style={[styles.elevationLabel, isPortrait && styles.elevationLabelPortrait]} type="code">
+            ELEVATION
           </ThemedText>
         </View>
       </View>

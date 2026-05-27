@@ -1,6 +1,6 @@
 import { SymbolView } from 'expo-symbols';
 import type { Dispatch, SetStateAction } from 'react';
-import { Pressable, ScrollView, Switch, View } from 'react-native';
+import { Pressable, Switch, View } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
@@ -54,10 +54,7 @@ export function ControlsDrawer({
   themeTextSecondary,
 }: ControlsDrawerProps) {
   return (
-    <ScrollView
-      style={styles.drawerScrollContainer}
-      contentContainerStyle={styles.drawerInnerContainer}
-    >
+    <View style={styles.drawerScrollContainer}>
       <Pressable
         onPress={() => setShowControls(prev => !prev)}
         style={styles.toggleControlsBtn}
@@ -251,7 +248,7 @@ export function ControlsDrawer({
           </View>
         </View>
       )}
-    </ScrollView>
+    </View>
   );
 }
 

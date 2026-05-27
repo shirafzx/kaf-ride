@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedView } from '@/components/themed-view';
@@ -8,34 +8,45 @@ import { useTheme } from '@/hooks/use-theme';
 export default function SpeedometerScreen() {
   const theme = useTheme();
   const ride = useRideSession();
+  const { height, width } = useWindowDimensions();
+  const isPortrait = height > width;
 
   return (
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
-        <View style={styles.cockpitPanel}>
-          <CockpitHeader
-            batterySimulatedCharge={ride.batterySimulatedCharge}
-            colors={cockpitColors}
-            currentTime={ride.currentTime}
-            gear={ride.getGear()}
-            isSimulating={ride.isSimulating}
-            realBatteryLevel={ride.realBatteryLevel}
-            realBatteryState={ride.realBatteryState}
-            speed={ride.speed}
-          />
+        <ScrollView
+          style={styles.screenScroll}
+          contentContainerStyle={styles.screenScrollContent}
+        >
+          <View style={[styles.displayBezel, isPortrait && styles.displayBezelPortrait, { minHeight: height - 32 }]}>
+            <View style={[styles.cockpitPanel, isPortrait && styles.cockpitPanelPortrait]}>
+              <CockpitHeader
+                batterySimulatedCharge={ride.batterySimulatedCharge}
+                colors={cockpitColors}
+                currentTime={ride.currentTime}
+                gear={ride.getGear()}
+                isSimulating={ride.isSimulating}
+                realBatteryLevel={ride.realBatteryLevel}
+                realBatteryState={ride.realBatteryState}
+                speed={ride.speed}
+                isPortrait={isPortrait}
+              />
 
-          <View style={styles.centerDashboardLayout}>
-            <Tachometer colors={cockpitColors} speed={ride.speed} />
-            <ElevationPod colors={cockpitColors} elevation={ride.elevation} speed={ride.speed} />
+              <View style={[styles.centerDashboardLayout, isPortrait && styles.centerDashboardLayoutPortrait]}>
+                <Tachometer colors={cockpitColors} speed={ride.speed} isPortrait={isPortrait} />
+                <ElevationPod colors={cockpitColors} elevation={ride.elevation} speed={ride.speed} isPortrait={isPortrait} />
+              </View>
+
+              <StatsDock
+                calories={ride.calories}
+                colors={cockpitColors}
+                distance={ride.distance}
+                maxSpeed={ride.maxSpeed}
+                rideTime={ride.rideTime}
+                isPortrait={isPortrait}
+              />
+            </View>
           </View>
-
-          <StatsDock
-            calories={ride.calories}
-            colors={cockpitColors}
-            distance={ride.distance}
-            maxSpeed={ride.maxSpeed}
-            rideTime={ride.rideTime}
-          />
 
           <ControlsDrawer
             activePreset={ride.activePreset}
@@ -59,7 +70,7 @@ export default function SpeedometerScreen() {
             themeText={theme.text}
             themeTextSecondary={theme.textSecondary}
           />
-        </View>
+        </ScrollView>
       </SafeAreaView>
     </ThemedView>
   );
