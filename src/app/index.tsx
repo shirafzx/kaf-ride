@@ -1,9 +1,10 @@
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ThemedView } from '@/components/themed-view';
 import { CockpitHeader, ControlsDrawer, ElevationPod, StatsDock, Tachometer, cockpitColors, styles, useRideSession } from '@/features/ride';
 import { useTheme } from '@/hooks/use-theme';
+import { ScrollView, View } from '@/tw';
 
 export default function SpeedometerScreen() {
   const theme = useTheme();
@@ -15,6 +16,8 @@ export default function SpeedometerScreen() {
     <ThemedView style={styles.container}>
       <SafeAreaView style={styles.safeArea} edges={['top', 'left', 'right', 'bottom']}>
         <ScrollView
+          className="flex-1 bg-black"
+          contentContainerClassName="gap-3 p-2"
           style={styles.screenScroll}
           contentContainerStyle={styles.screenScrollContent}
         >
